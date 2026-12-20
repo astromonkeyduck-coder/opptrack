@@ -6,6 +6,8 @@ The sign-in page links to an interactive preview at `/preview` with four fiction
 
 Local checks passed with Node 22. `npm test` passed 669 tests including preview controls, accessible navigation and simulated recovery responses. `npm run typecheck`, `npm run build`, `npm run test:db` and `make check` passed including 63 Python tests and 45 scenario contracts. No real email was requested and no account was changed. Real email delivery, signed-in rendering of this revision and physical-phone checks remain unverified. No new ingestion, extraction or calendar capabilities were enabled. Earlier stage gates remain open.
 
+[The initial redesign](https://github.com/astromonkeyduck-coder/opptrack/commit/92136bb4332024623b5bb1a1b159ebaedeb708fe) passed GitHub verification and Trigger deployment. The live browser showed the new welcome page, sign-in gate, reset form and fictional preview. Save, Pass, Undo and opening the schedule worked on sample cards. Checks at 360–390 CSS pixels exposed narrower controls below the event card. The follow-up stretches the controls and schedule to the available width, adds a visible list of practice saves, and passed all 669 app tests, type checking and production build again.
+
 ## December 19, 2026 · Production release and verification
 
 The app and the hourly worker are live. **Stage 2 remains open for human evaluation.** See [release and test results](../reports/tracker-checkpoint-20261219.json), the [deadline monitor](official-deadline-monitoring.md) and the [private intake runbook](stage-2-runbook.md). Older checkpoints below record what was known at the time.

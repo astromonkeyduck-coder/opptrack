@@ -83,10 +83,14 @@ export default function Preview() {
             <NavigationIcon section="discover" />
             Discover
           </a>
-          <Link className="app-nav-link" href="/">
+          <a className="app-nav-link" href="#preview-saved">
             <NavigationIcon section="saved" />
-            Sign in to Opptrack
-          </Link>
+            Saved
+          </a>
+          <a className="app-nav-link" href="#schedule-panel">
+            <NavigationIcon section="calendar" />
+            Your schedule
+          </a>
         </nav>
         <div className="app-sidebar-bottom">
           <Skyline />

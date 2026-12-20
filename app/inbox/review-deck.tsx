@@ -292,7 +292,6 @@ export function ReviewDeck({
           />
           {row && schedule ? (
             <>
-              <div className="card-underlay" aria-hidden="true" />
               <article
                 ref={card}
                 key={row.id}
@@ -396,7 +395,7 @@ export function ReviewDeck({
                   )}
                   {sample ? (
                     <p className="sample-hint">
-                      Practice with fictional events. Your choices last until you leave this preview.
+                      Try swiping right to save or left to pass. These are fictional events.
                     </p>
                   ) : (
                     <>
@@ -529,16 +528,6 @@ export function ReviewDeck({
             </button>
           </div>
         )}
-        {sample && (
-          <details id="preview-saved" className="sample-count">
-            <summary>Saved in this preview ({saved.length})</summary>
-            {saved.length ? (
-              saved.map((item) => <p key={item.id}>{item.title}</p>)
-            ) : (
-              <p>Choose Save for later to try it out.</p>
-            )}
-          </details>
-        )}
         {!sample && !continueReviewLink && (
           <nav className="pagination deck-pagination" aria-label="Catalog pages">
             {!continueReviewLink && previousPage && <Link href={previousPage}>← Previous page</Link>}
@@ -555,6 +544,31 @@ export function ReviewDeck({
           connectionMessage={calendarMessage}
           calendarWritesEnabled={calendarWritesEnabled}
         />
+        {sample && (
+          <section id="preview-saved" className="sample-count" aria-labelledby="saved-heading" tabIndex={-1}>
+            <h2 id="saved-heading">
+              Saved in this preview <span>{saved.length}</span>
+            </h2>
+            {saved.length ? (
+              <ul>
+                {saved.map((item) => {
+                  const when = occurrenceSchedule(item, 'America/New_York');
+                  return (
+                    <li key={item.id}>
+                      <strong>{item.title}</strong>
+                      <span>
+                        {when.month} {when.day} · {when.timeLabel} ET · {item.location}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p>Choose Save for later to see an event here.</p>
+            )}
+            <p>Your choices clear when you leave the preview.</p>
+          </section>
+        )}
         {!sample && calendarWritesEnabled && visibleSavedCount > 0 && (
           <SavedCalendarGuidance count={visibleSavedCount} savedView={false} />
         )}

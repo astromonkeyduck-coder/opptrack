@@ -1209,17 +1209,50 @@ input[type='file']::file-selector-button {
   margin-top: 10px;
 }
 .sample-count {
-  margin-top: 16px;
-  font-size: 14px;
-  border-block: 1px solid var(--line);
-  padding: 13px 0;
+  margin-top: 18px;
+  padding: clamp(17px, 1.7vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 24px;
 }
-.sample-count summary {
-  font-weight: 620;
+.sample-count h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 21px;
+}
+.sample-count h2 span {
+  font: 650 13px/28px var(--font-body);
+  text-align: center;
+  background: var(--wine-wash);
   color: var(--garnet);
+  min-width: 28px;
+  border-radius: 50%;
 }
 .sample-count p {
-  padding: 9px 12px 0;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sample-count ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sample-count li {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 13px;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+.sample-count li span {
+  font-size: 12px;
+  color: var(--green);
 }
 .saved-calendar-guidance {
   display: flex;
@@ -2270,6 +2303,7 @@ input[type='file']::file-selector-button {
   }
   .deck-position {
     gap: 8px;
+    flex-wrap: wrap;
   }
   .event-when span {
     display: block;
@@ -2619,6 +2653,7 @@ input[type='file']::file-selector-button {
   .review-workspace {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 0;
   }
   .deck-column {
@@ -2630,6 +2665,17 @@ input[type='file']::file-selector-button {
     margin: 4px 0 17px;
   }
   .calendar-visible .schedule-panel {
+    display: block;
+  }
+  .sample-shell .schedule-panel {
+    display: contents;
+  }
+  .sample-shell .review-calendar {
+    display: none;
+    margin: 4px 0 17px;
+    order: -1;
+  }
+  .sample-shell .calendar-visible .review-calendar {
     display: block;
   }
   .calendar-toggle {
@@ -2645,11 +2691,12 @@ input[type='file']::file-selector-button {
   }
   .deck-position {
     gap: 8px;
+    flex-wrap: wrap;
   }
   .deck-toolbar button {
     font-size: 12px;
-    padding-inline: 5px;
-    min-height: 40px;
+    padding-inline: 6px;
+    min-height: 44px;
   }
   .meter {
     display: none;

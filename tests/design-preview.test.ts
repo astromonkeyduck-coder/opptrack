@@ -18,6 +18,8 @@ test('preview clearly labels fictional listings and offers only practice control
   }
   assert.equal($('button[aria-label="Undo last decision"][disabled]').length, 1);
   assert.equal($('form,iframe').length, 0);
+  assert.equal($('#preview-saved h2 span').text(), '0');
+  for (const a of $('.app-nav a').toArray()) assert.equal($($(a).attr('href')!).length, 1);
   for (const a of $('a').toArray()) assert.match($(a).attr('href') || '', /^(?:\/|#[\w-]+)$/);
 });
 
