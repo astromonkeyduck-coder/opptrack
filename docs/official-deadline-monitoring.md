@@ -1,5 +1,16 @@
 # Official fellowship, research and career deadline monitoring
 
+## December 19, 2026 · FSU fellowship tables
+
+The [Office of National Fellowships](https://onf.fsu.edu/important-dates) replaced its single list with tables. An HTTP 200 response with the wrong layout correctly left the prior successful listing in place. The ONF parser now handles both formats. Other routes retain their previous parser. See [release checks](../reports/tracker-checkpoint-20261219.json).
+
+- A successful table scan keeps campus and national deadlines separate. Each identity combines the term, normalized title and deadline scope. Changing one deadline revises that record. Reordering does not create a new one.
+- A term is display context. A campus date can precede its named term by a calendar year. Only an explicit full, nonprojected date can become a calendar day. Missing years, estimates, approximations and TBA stay undated. N/A means no milestone for that column.
+- The first successful table scan records term IDs in the existing cursor. Upcoming views use those terms. Earlier lists and terms remain available under **All history**. A removed row in a still-active term can remain visible. Check the source before acting. The collector never infers cancellation from omission.
+- A malformed table, detached heading, ambiguous column, duplicated program identity or invalid date leaves the last successful cursor intact and reports a collection problem. The read-only monitor creates no reminders.
+
+## Historical rollout
+
 The user explicitly requested these bounded official sources on October 21, 2026. The adapter is `official-deadlines-v1`; source seeds and exact public routes are in [the route configuration](../config/official-deadline-routes.json). The Stage 0 source registry remains historical access evidence. The existing ONF source identity `fsu-onf-dates` is reused; CRE and Career have distinct identities. All three routes have now succeeded on the genuine scheduled Production run recorded below; the earlier public probes remain separate historical evidence.
 
 | Route | Actual fresh read at 23:39 UTC October 21 | Limits |

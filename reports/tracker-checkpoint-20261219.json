@@ -1,0 +1,333 @@
+{
+  "asOfLocalDate": "2026-12-19",
+  "timeZone": "America/New_York",
+  "stage": 2,
+  "stage2Accepted": false,
+  "deployments": [
+    {
+      "commit": "e1afe72ba80bfece39c7c22c77895111a40f9ff8",
+      "change": "ONF seasonal tables, fellowship filtering, clean-checkout regression fixes",
+      "checks": [
+        {
+          "name": "verify",
+          "conclusion": "success",
+          "finishedAt": "2026-12-20T00:07:45Z",
+          "link": "https://github.com/astromonkeyduck-coder/opptrack/actions/runs/50557379697/job/155999764514"
+        },
+        {
+          "name": "Trigger.dev deployment",
+          "conclusion": "success",
+          "finishedAt": "2026-12-20T00:06:51Z",
+          "link": "https://cloud.trigger.dev/projects/v3/proj_wurjjfgxnzhkvcewuaci/deployments/5g2zzd0l"
+        }
+      ]
+    },
+    {
+      "commit": "3d2976ef398bf7a4fa4cd510a65fa5790acadf67",
+      "change": "Opt-in two-page upload diagnostic",
+      "checks": [
+        {
+          "name": "verify",
+          "conclusion": "success",
+          "finishedAt": "2026-12-20T00:09:11Z",
+          "link": "https://github.com/astromonkeyduck-coder/opptrack/actions/runs/50557498589/job/156000143989"
+        },
+        {
+          "name": "Trigger.dev deployment",
+          "conclusion": "success",
+          "finishedAt": "2026-12-20T00:08:07Z",
+          "link": "https://cloud.trigger.dev/projects/v3/proj_wurjjfgxnzhkvcewuaci/deployments/q42vxp7f"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "node": "22.19.0",
+    "applicationTests": 662,
+    "databaseSuite": "pass",
+    "officialDatabaseChecks": 24,
+    "v6VersionChecks": 8,
+    "v6AuditBudgetRepetitions": 30,
+    "types": "pass",
+    "productionBuild": "pass",
+    "pythonTests": 63,
+    "scenarioContracts": 45,
+    "trackedFrozenArtifactsMatching": 44,
+    "privateManifestAvailable": false,
+    "productionWeb": {
+      "noticesPerPage": [
+        30,
+        3
+      ],
+      "campusSearch": 8,
+      "allHistory": 51,
+      "mobileWidth": 390,
+      "scrollWidth": 390,
+      "physicalPhone": false
+    }
+  },
+  "preRelease": {
+    "previousOnfSuccessUtc": "2026-12-01T12:11:20.898Z",
+    "httpStatus": 200,
+    "onfHistoricalNotices": 18,
+    "scheduledHourlySlotsLast14Days": 336,
+    "openingNightsScheduledSuccessesLast14Days": 336,
+    "centralScheduledSuccessesLast14Days": 331,
+    "instagramBlocked": 27,
+    "retentionDeletionEnabled": false
+  },
+  "hostedPolicyAudit": {
+    "checks": [
+      {
+        "test": "owner_worker_rpc_and_rls_boundaries",
+        "passed": true
+      },
+      {
+        "test": "v6_default_and_v1_v2_v3_v4_v5_explicit_requests_have_immutable_idempotent_identities",
+        "passed": true
+      },
+      {
+        "test": "unsupported_and_null_versions_never_enter_the_queue",
+        "passed": true
+      },
+      {
+        "test": "nonmember_local_claims_and_anonymous_cannot_read_or_enqueue_owner_work",
+        "passed": true
+      },
+      {
+        "test": "worker_leases_exact_remaining_fixture_slots_without_touching_existing_used_budget",
+        "passed": true,
+        "fixtureClaims": 2,
+        "baselineUsedJobSlots": 0
+      },
+      {
+        "test": "available_v6_fixture_finish_fences_lease_and_utf16_and_denies_early_owner_retry",
+        "passed": true,
+        "skipReason": null,
+        "finishActuallyTested": true
+      },
+      {
+        "test": "v1_v2_v3_v4_v5_v6_share_remaining_utc_budget_without_resetting_existing_work",
+        "passed": true
+      },
+      {
+        "test": "all_existing_jobs_attempts_intakes_sources_facts_decisions_and_calendar_commands_keep_full_sha256",
+        "passed": true
+      }
+    ],
+    "passed": 8,
+    "checkedAt": "2026-12-19T23:44:41.653637+00:00",
+    "modelCalls": 0,
+    "googleCalls": 0,
+    "fixtureClass": "Temporary synthetic notes through installed owner/worker RPCs and transaction-local SQL role claims; not native processing, signed-JWT, Storage HTTP or independent-session contention",
+    "fixtureClaims": 2,
+    "skippedChecks": [],
+    "sourcesCreated": 0,
+    "claimedVersions": [
+      "stage2-rules-v6",
+      "stage2-rules-v1"
+    ],
+    "authUsersCreated": 0,
+    "existingJobCount": 6,
+    "storageHttpCalls": 0,
+    "safePreconditions": "Exactly one owner; no real queued/processing work; respects 2 minus existing current-UTC-day jobs; no real queued work; short table locks; repeatable read; 2s lock and 20s statement limits; no resets/deletes",
+    "baselineUsedUtcJobs": 0,
+    "baselineUtcAttempts": 0,
+    "firstClaimedVersion": "stage2-rules-v6",
+    "remainingUtcJobSlots": 2,
+    "persistentRowsChanged": 0,
+    "baselineUtcVisualPages": 0,
+    "v6FinishActuallyTested": true,
+    "checksActuallyExercised": 8,
+    "independentConnectionsTested": false,
+    "v6ClaimedBeforeLegacyEnqueue": true,
+    "existingRealRowsFullHashesPreserved": true,
+    "functionDefinitionsOidsAclsAndConfigurationPreserved": true,
+    "beforeAfterProtectedTableGroups": 9,
+    "beforeAfterFunctionSnapshots": 8,
+    "changedFingerprintKeys": [
+      "observedAt"
+    ]
+  },
+  "concurrentClaims": {
+    "hostedAttempt": "Automatic approval review denied simultaneous live lease claims and table locks. Only read-only baseline checks ran. No live overlap proof.",
+    "preflight": 5,
+    "localCases": 12,
+    "description": "PostgreSQL 17.11, 15 migrations. Each possible set of 1-3 due core sources and first claimant. The second process skipped the prepared transaction's locks and took all other due rows. Both rolled back. All source, run, decision and calendar fingerprints matched. Processes ran sequentially without a listener.",
+    "simultaneousSessions": false
+  },
+  "v6SyntheticImageRun": {
+    "state": "succeeded",
+    "finished_at": "2026-11-05 00:11:37.764118+00",
+    "attempts": 1,
+    "stats": {
+      "engine": "native-media-v2/tesseract-eng-dual+poppler/sharp-0.35.5/stage2-rules-v6",
+      "elapsedMs": 4942,
+      "expectedAssets": 2,
+      "processedPages": 2,
+      "processedAssets": 2
+    },
+    "manifest": [
+      {
+        "page": null,
+        "method": "provided-text",
+        "status": "processed"
+      },
+      {
+        "page": null,
+        "method": "ocr",
+        "status": "processed"
+      },
+      {
+        "page": null,
+        "method": "ocr",
+        "status": "processed"
+      }
+    ],
+    "headers": 0,
+    "absent_titles": 0,
+    "candidates": 3,
+    "complete": true,
+    "finished_attempts": 1,
+    "suggestionsVerified": false
+  },
+  "evaluation": {
+    "familyGroupsRequired": 58,
+    "examplesRequired": 100,
+    "humanReviewCompletion": "Unknown outside the private originals. Last documented worksheet and labels were blank.",
+    "predictionsOpenedThisCheck": false,
+    "externalModelCalls": 0,
+    "automaticCalendarWrites": 0
+  },
+  "scheduledPublicRun": [
+    {
+      "source_id": "fsu-calendar-api",
+      "outcome": "success",
+      "opportunity_count": 3,
+      "parser_version": "localist-v1",
+      "invocation_kind": "scheduled"
+    },
+    {
+      "source_id": "fsu-career-deadlines",
+      "outcome": "success",
+      "opportunity_count": 1,
+      "parser_version": "official-deadlines-v1",
+      "invocation_kind": "scheduled"
+    },
+    {
+      "source_id": "fsu-cre-applications",
+      "outcome": "success",
+      "opportunity_count": 15,
+      "parser_version": "official-deadlines-v1",
+      "invocation_kind": "scheduled"
+    },
+    {
+      "source_id": "fsu-hq-public-export",
+      "outcome": "success",
+      "opportunity_count": 757,
+      "parser_version": "hq-ics-v1",
+      "invocation_kind": "scheduled"
+    },
+    {
+      "source_id": "fsu-music-events",
+      "outcome": "success",
+      "opportunity_count": 10,
+      "parser_version": "music-preview-v1",
+      "invocation_kind": "scheduled"
+    },
+    {
+      "source_id": "fsu-onf-dates",
+      "outcome": "success",
+      "opportunity_count": 25,
+      "parser_version": "official-deadlines-v1-onf-v2",
+      "invocation_kind": "scheduled"
+    },
+    {
+      "source_id": "fsu-opening-nights",
+      "outcome": "success",
+      "opportunity_count": 14,
+      "parser_version": "official-tickets-v1",
+      "invocation_kind": "scheduled"
+    }
+  ],
+  "onfRefresh": {
+    "now": "2026-12-20 00:11:19.214806+00",
+    "health_status": "success",
+    "health_message": null,
+    "last_success_at": "2026-12-20 00:10:56.386+00",
+    "last_attempt_at": "2026-12-20 00:10:56.247826+00",
+    "cursor": {
+      "programs": 25,
+      "checkedAt": "2026-12-20T00:10:56.386Z",
+      "milestones": 33,
+      "onfTableTerms": [
+        "spring-2027",
+        "fall-2027"
+      ]
+    },
+    "retry_not_before": null,
+    "next_poll_at": "2026-12-20 06:00:00+00",
+    "outcome": "success",
+    "parser_version": "official-deadlines-v1-onf-v2",
+    "pagination_complete": true,
+    "opportunity_count": 25,
+    "invocation_kind": "scheduled",
+    "dispatcher_scheduled_at": "2026-12-20 00:00:00+00",
+    "finished_at": "2026-12-20 00:10:56.386+00",
+    "table_notices": 33,
+    "historical_notices": 18,
+    "campus": 8,
+    "national": 25,
+    "projected": 21,
+    "dated": 0
+  },
+  "onfValidation": {
+    "retainedDomReplayPrograms": 25,
+    "retainedDomReplayLabels": 33,
+    "transportNote": "One later workspace fetch failed in transport. The authoritative scheduled production check succeeded and the signed-in website showed the imported records."
+  },
+  "privateSyntheticPdf": {
+    "created_at": "2026-12-20 00:08:37.12443+00",
+    "extractor_version": "stage2-rules-v6",
+    "state": "succeeded",
+    "attempts": 1,
+    "finished_at": "2026-12-20 00:11:20.983618+00",
+    "error_code": null,
+    "stats": {
+      "engine": "native-media-v2/tesseract-eng-dual+poppler/sharp-0.35.5/stage2-rules-v6",
+      "elapsedMs": 1723,
+      "expectedAssets": 1,
+      "processedPages": 2,
+      "processedAssets": 1
+    },
+    "complete": true,
+    "issues": 0,
+    "pages": [
+      {
+        "page": 1,
+        "method": "pdf-text-and-ocr",
+        "status": "processed",
+        "markerOK": true,
+        "expectedPages": 2,
+        "originalMatches": true
+      },
+      {
+        "page": 2,
+        "method": "pdf-text-and-ocr",
+        "status": "processed",
+        "markerOK": true,
+        "expectedPages": 2,
+        "originalMatches": true
+      }
+    ],
+    "event_or_action": 2,
+    "fixtureSha256": "6cbd1bd66489fa90afe6cc720727b0c72fb7ffd0c8de8ce2fa6a3b39f2fcc2b2",
+    "privateUpload": "Authenticated private intake using the in-app synthetic example. The external browser file chooser timed out before a selection. The standard authenticated save and private storage path processed the in-app file.",
+    "correctSemanticResult": false,
+    "expectedEvents": 0,
+    "actualUnverifiedEvents": 2,
+    "actualActions": 0,
+    "note": "Two headline-only event guesses repeated the document title once per page. The review UI groups these guesses separately. Predictions remain unchanged and count as false positives for this negative smoke test. No catalog or calendar promotion."
+  },
+  "ownerDecisionsAndCalendarCommandFingerprintsUnchanged": true
+}

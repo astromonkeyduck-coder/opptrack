@@ -127,3 +127,41 @@ test('queue links preserve page and validated identities while states keep failu
   assert.equal(extractionStateLabel('blocked'), 'Read blocked');
   assert.equal(extractionStateLabel('succeeded'), 'Read complete · unverified');
 });
+
+test('title-only headline guesses stay in review with both original page claims and no actions', () => {
+  const example = structuredClone(result);
+  const first = example.candidates[0];
+  first.issues.push('headline_rule_requires_review');
+  example.units[0].page = 1;
+  example.units.push({ ...example.units[0], page: 2 });
+  example.stats.processedPages = 2;
+  first.claims[0].evidence[0].unitId = '1:1';
+  const second = structuredClone(first);
+  second.key = 'event:1';
+  second.claims[0].evidence[0].unitId = '1:2';
+  example.candidates.push(second);
+  const before = structuredClone(example);
+  const $ = render({ ...job, result: example });
+  const group = $('summary').filter((_, el) => $(el).text() === 'Headings without event details (2)').parent('details');
+  assert.equal(group.length, 1);
+  assert.equal(group.attr('open'), undefined);
+  assert.equal(group.find('.extraction-candidate').length, 2);
+  assert.match(group.text(), /page 1/);
+  assert.match(group.text(), /page 2/);
+  assert.equal(group.find('blockquote').length, 2);
+  assert.equal(group.find('form,button,a').length, 0);
+  assert.doesNotMatch($('section').text(), /Event suggestion|No opportunities were identified/);
+  assert.deepEqual(example, before);
+});
+
+test('a headline with additional supported event facts stays in the visible suggestions', () => {
+  const example = structuredClone(result);
+  const event = example.candidates[0];
+  event.issues.push('headline_rule_requires_review');
+  event.fields.location = 'Campus';
+  event.claims.push({ field: 'location', value: 'Campus', evidence: [{ unitId: '1:0', start: 0, end: 6, quote: 'Campus' }] });
+  const $ = render({ ...job, result: example });
+  assert.match($('.extraction-candidate').text(), /Event suggestion/);
+  assert.doesNotMatch($('summary').text(), /Headings without event details/);
+  assert.equal($('.extraction-candidate').parents('details').length, 0);
+});

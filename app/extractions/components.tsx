@@ -59,10 +59,31 @@ function unitLabel(result: ExtractionResult, unitId: string) {
   const unit = result.units.find(item => extractionUnitId(item) === unitId);
   return !unit ? 'Unavailable source unit' : unit.assetId === 'text' ? 'Saved notes or caption' : `File ${unit.assetId}${unit.page === null ? '' : ` · page ${unit.page}`}`;
 }
+// Presentation only. Keep the exact predictions, evidence, order within a
+// group and independent page identities available for evaluation and review.
+function isHeadingOnly(candidate: ExtractionCandidate): boolean {
+  return candidate.kind === 'event' && candidate.issues.includes('headline_rule_requires_review')
+    && typeof candidate.fields.title === 'string' && !!candidate.fields.title.trim()
+    && Object.entries(candidate.fields).every(([field, value]) => field === 'title' || value === null);
+}
+
+function CandidateReview({ result }: { result: ExtractionResult }) {
+  const headings = result.candidates.filter(isHeadingOnly);
+  const suggestions = result.candidates.filter(candidate => !isHeadingOnly(candidate));
+  return <>
+    {suggestions.length > 0 && <div className="extraction-candidates">{suggestions.map(candidate => <ResultCandidate key={candidate.key} candidate={candidate} result={result} />)}</div>}
+    {headings.length > 0 && <details className="post-details">
+      <summary>Headings without event details ({headings.length})</summary>
+      <p className="small">The reader found only a title for each of these. A page heading alone cannot confirm an event. Check the original before making plans.</p>
+      <div className="extraction-candidates">{headings.map(candidate => <ResultCandidate key={candidate.key} candidate={candidate} result={result} />)}</div>
+    </details>}
+  </>;
+}
+
 function ResultCandidate({ candidate, result }: { candidate: ExtractionCandidate; result: ExtractionResult }) {
   const title = typeof candidate.fields.title === 'string' && candidate.fields.title ? candidate.fields.title : candidate.kind === 'event' ? 'Possible event' : candidate.kind === 'action' ? 'Possible action' : 'Possible resource';
   return <article className="extraction-candidate">
-    <header><span className="muted">{candidate.kind === 'event' ? 'Event suggestion' : candidate.kind === 'action' ? 'Deadline or action suggestion' : 'Resource suggestion'} · Unverified</span><h3>{title}</h3></header>
+    <header><span className="muted">{isHeadingOnly(candidate) ? 'Heading only' : candidate.kind === 'event' ? 'Event suggestion' : candidate.kind === 'action' ? 'Deadline or action suggestion' : 'Resource suggestion'} · Unverified</span><h3>{title}</h3></header>
     <dl className="extraction-fields">{Object.entries(candidate.fields).filter(([field]) => field !== 'title').map(([field, value]) => <div key={field}><dt>{fieldLabel(field)}</dt><dd>{fieldValue(field, value)}</dd></div>)}</dl>
     {candidate.issues.length > 0 && <ul className="small">{candidate.issues.map((issue, index) => <li key={`${index}:${issue}`}>{issueText(issue)}</li>)}</ul>}
     <details className="post-details"><summary>Check the source evidence</summary>{candidate.claims.length ? candidate.claims.map((claim, claimIndex) => <section className="extraction-claim" key={`${claimIndex}:${claim.field}`}><h4>{fieldLabel(claim.field)}: {fieldValue(claim.field, claim.value)}</h4>{claim.evidence.map((span, index) => <div key={`${span.unitId}:${span.start}:${index}`}><p className="small">{unitLabel(result, span.unitId)} · characters {span.start}–{span.end}</p><blockquote>{span.quote}</blockquote></div>)}</section>) : <p>No supported field claims were retained.</p>}</details>
@@ -89,7 +110,7 @@ export function ExtractionJobResult({ job }: { job: ExtractionJobDetail }) {
       <p className="small">{result.stats.processedAssets} of {result.stats.expectedAssets} files read · {result.stats.processedPages} visual pages read · {result.complete ? 'Input read complete' : 'Input read incomplete'}</p>
       {result.issues.length > 0 && <ul className="small">{result.issues.map((issue, index) => <li key={`${index}:${issue}`}>{issueText(issue)}</li>)}</ul>}
       {!result.candidates.length && <p>{result.complete && job.state === 'succeeded' ? 'No opportunities were identified in the processed material. This is an extraction result, not a completeness guarantee.' : 'No supported suggestions are available from this incomplete or failed read. Unread material remains unknown.'}</p>}
-      <div className="extraction-candidates">{result.candidates.map(candidate => <ResultCandidate key={candidate.key} candidate={candidate} result={result} />)}</div>
+      <CandidateReview result={result} />
       <details className="post-details"><summary>Every supplied file and page</summary><ol className="extraction-units">{result.units.map(unit => <li key={extractionUnitId(unit)}><strong>{unitLabel(result, extractionUnitId(unit))}</strong> · {unit.status}{unit.issues.length > 0 && <p className="small">{unit.issues.map(issueText).join(' · ')}</p>}<details><summary>Read text</summary><pre className="extraction-source-text">{unit.text || 'No text available.'}</pre></details></li>)}</ol></details>
     </>}
     {media.length > 0 && <details className="post-details"><summary>Original private files</summary><ul>{media.map((value, index) => {

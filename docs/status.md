@@ -1,6 +1,33 @@
 # Project status
 
-## Current v6 checkpoint — November 4 UTC
+## December 19, 2026 · Production release and verification
+
+The app and the hourly worker are live. **Stage 2 remains open for human evaluation.** See [release and test results](../reports/tracker-checkpoint-20261219.json), the [deadline monitor](official-deadline-monitoring.md) and the [private intake runbook](stage-2-runbook.md). Older checkpoints below record what was known at the time.
+
+### Production
+
+- Both [the fellowship repair](https://github.com/astromonkeyduck-coder/opptrack/commit/e1afe72ba80bfece39c7c22c77895111a40f9ff8) and [the sample intake](https://github.com/astromonkeyduck-coder/opptrack/commit/3d2976ef398bf7a4fa4cd510a65fa5790acadf67) passed GitHub verification and Trigger production deployment. Both changes were visible in the signed-in web app.
+- The prior 14-day window contained 336 distinct hourly schedule slots. Opening Nights succeeded in 336. Central succeeded in 331 and recovered from four rate limits and one failed poll. The dispatcher can run even if one source fails.
+- The regular 00:00 UTC December 20 dispatch succeeded for all seven public sources. At 00:10:56 UTC, the fellowship source recorded its first successful read since December 1. The signed-in view shows 33 deadline notices across 25 programs. Eight are campus dates and 25 are national dates. The 21 projections are labeled. No absolute dates were inferred. The default pages hold 30 plus 3 notices. All history shows 51 including the 18 earlier listings.
+- The previously queued v6 image job succeeded November 5 UTC on the first attempt. It read both original synthetic images and produced three unverified suggestions. A new two-page synthetic PDF passed private intake and both original-file hashes and expected page markers matched in the worker result. The negative example exposed a semantic error. The reader proposed the same heading as an event on each page. The UI now groups heading-only guesses separately with their source quotes. Both wrong guesses remain in the raw result. Nothing was promoted. Decision and calendar command fingerprints were unchanged.
+- The hosted v6 SQL policy audit exercised eight checks with none skipped, including the claim and finish checks. Independent before/after comparisons matched across nine protected row sets and eight function snapshots. No persisted changes or quota resets.
+- The inbox, deadlines, flyer details and sources fit a simulated 390 px browser width. Physical phone behavior remains unverified.
+
+### Reproduce the checks
+
+Run `npm ci`, `npm test`, `npm run test:db`, `npm run typecheck`, `npm run build` and `make check`. The release passed 662 app tests, the database suite including 24 official monitor checks, the production build, 63 Python tests and 45 scenario contracts. The CLI tests now create their synthetic parent directory when missing. No real private files are needed.
+
+Run `node scripts/test-stage2-v6-versioning.mjs`, `node scripts/test-stage2-v6-hosted-audit.mjs` and `node scripts/test-core-contention-preflight.mjs` for the local eight version checks, 30 budget cases and five lease safeguards.
+
+The optional offline test `node scripts/test-core-prepared-locks.mjs /absolute/path/to/postgresql/bin` passed 12/12 cases on PostgreSQL 17.11. It bootstraps all 15 migrations in a disposable standalone cluster and tests every nonempty set of due core sources and first claimant. The second process skips locks held by a prepared transaction. Both transactions roll back. Production contention remains unverified. Automatic approval review rejected the live test because taking live leases and holding table locks can delay scheduled workers.
+
+### Remaining acceptance work
+
+1. All 44 public v6 artifact hashes match. The sealed private manifest is absent from this checkout. Complete the private 58-group family/exposure review and 100-example factual review directly from the originals, then run the frozen evaluation. [Human review guide](stage-2-v6-human-annotation-guide.md). No holdout data, labels or predictions were inspected during this release. The synthetic checks establish processing only.
+2. Verify independent signed nonmember access denials, private download integrity, isolated backup restoration, retention cleanup, a physical phone and laptop-off operation. Keep cleanup disabled until recovery is proven. Keep the remaining checks in the runbooks open.
+3. All 27 Instagram sources remain blocked. Repair stays paused. Each calendar action still requires separate approval. No automatic additions, model inference, paid upgrades or changes to existing automations.
+
+## Historical v6 checkpoint — November 4 UTC
 
 **Stage 2 remains unaccepted.** V6 fixes conflicting OCR views, publisher/venue confusion, quoted titles, partial eligibility and malformed timezone parameters. It preserves the exact v1–v5 implementations. The v5 candidate was withdrawn before any holdout prediction or gold access; its complete history remains recoverable at commit0a72e71. V6 runtime f46714d is pushed to GitHub, published on Netlify6aea9afb2bbce3a89d639173 and deployed as Current Triggerwgg5yn17/20261104.4 at02:40:39Z. Its schema migration is applied. The manual fixed-public-PDF native6 Cloud diagnostic completed all six pages with evidence validation, zero database/Calendar calls and unchanged private quotas. Its estimate is$0.00167109. Cloud Tesseract5.3.0/Poppler22.12.0 differ from the frozen local5.5.4/26.10.0, so equivalent extraction quality remains unproven. Private v6 job856f58f7-fefb-4110-8b1d-e8790138a1d3 is queued on the same existing synthetic slides. Both current UTC slots are used, so it can first become eligible after2026-11-05T00:00Z; hourly scheduling jitter applies. It has0 attempts and is not a completed execution. [Queue evidence](../reports/stage-2-v6-private-check-queued.json). [Cloud proof](../reports/stage-2-v6-cloud-public-pdf.json). [Release](../reports/stage-2-v6-release.json).
 

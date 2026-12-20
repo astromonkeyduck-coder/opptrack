@@ -1,6 +1,14 @@
 # Stage 2 private extraction runbook
 
-## Current v6 release — November 4 UTC
+## December 19, 2026 · V6 verification
+
+Read the [latest checkpoint](status.md) and [sanitized checks](../reports/tracker-checkpoint-20261219.json) before using the older rollout notes. The queued November v6 image test finished. The repeated hosted policy audit exercised all eight checks including the v6 finish path, with zero skipped and no persistent writes.
+
+**Optional two-page smoke test.** Check for an existing completed test first. If a new test is needed, the signed-in owner can open `/intake?sample=two-page` and choose **Load sample PDF**. This creates a fixed 1.1 KiB file in the tab without reading a device file. Only **Save to inbox** submits it. Saving creates a real private test entry, and processing uses one job and two page slots. Do not queue duplicates. The standard file upload, owner checks, extraction queue and daily limits apply. The expected page markers are ORCHARD on page 1 and HARBOR on page 2. The correct interpretation is zero events and zero actions. In the December 19 check both pages and hashes matched. The frozen reader emitted two false event suggestions from the page headings. Keep that failure as evidence. The UI separates headings with no other supporting fields and preserves every original claim. This change does not fix the reader’s raw predictions. The synthetic example has no place in the human evaluation set.
+
+**Remaining review.** Use the original private family/exposure worksheet and [human annotation guide](stage-2-v6-human-annotation-guide.md). Keep personal material outside Git. The tracked artifact hashes alone cannot replace the private manifest or establish accuracy. Preserve the freeze until the review is complete.
+
+## Historical v6 release — November 4 UTC
 
 Runtime `f46714d` is published on Netlify `6aea9afb2bbce3a89d639173` and Trigger `wgg5yn17` / `20261104.4`. The v6 migration is applied. Versions 1–5 retain their exact implementations and historical results. The previous v5 acceptance freeze was withdrawn before any holdout access after source-independent engineering checks found conflicting OCR/zone handling; its artifacts remain recoverable from Git.
 

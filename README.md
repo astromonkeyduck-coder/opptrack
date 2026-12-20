@@ -1,10 +1,12 @@
 # Personal FSU Opportunity Tracker
 
-Stage 1 implements a private Next.js review inbox, two real read-only collectors, a Trigger dispatcher, and Supabase migrations. Production hosting is **Netlify**. Calendar writes, email delivery, social collection and paid connectors remain disabled.
+A private FSU opportunity inbox with a Next.js web app on Netlify, Supabase storage and an hourly Trigger worker. Browse upcoming events, save or pass on individual occurrences, check monitored application and ticket notices, and review uploaded flyers.
 
-**Local verification is real; hosted operation is still pending.** Fresh central-calendar and Music responses produced 303 opportunities and 342 occurrences in actual local PostgreSQL. Supabase Auth/Storage HTTP, Trigger Cloud and the hosted Netlify release are not yet verified. There is no mock fallback in the application.
+- Use **Deadlines & tickets → Fellowships** for campus and national deadlines. Search by program, term, or deadline text. Estimates and dates missing a year need confirmation. All history includes earlier listings.
+- **Add something** queues uploaded pages for private reading. Check the results against the original before acting.
+- **Save** only records a decision. A calendar addition needs separate approval for that item. Email, purchases and automatic calendar additions are off.
 
-Read [status and actual results](docs/status.md), [runbook](docs/runbook.md), [deployment](docs/deployment.md), and [Stage 1 acceptance](docs/stage-plan.md). Stop after Stage 1; its hosted gate remains open. Stage 0 is preserved by Git tag `stage-0-complete` at `795f23e` and [archived status](docs/stage-0-status.md).
+**Stage 2 remains under evaluation.** The app and worker are live. Read [current results and gaps](docs/status.md), [operations](docs/runbook.md), [private extraction](docs/stage-2-runbook.md), [deployment](docs/deployment.md) and [acceptance criteria](docs/stage-plan.md). Stop before Stage 3.
 
 ## Run locally
 
@@ -21,7 +23,7 @@ make check
 npm run dev
 ```
 
-Apply the migration to your Supabase project, create your one Auth account in its dashboard, then register its UUID:
+For a new installation only, apply all migrations in order, create the owner Auth account, then register its UUID. Keep development separate from production.
 
 ```sh
 npm run setup:owner -- EXISTING_AUTH_USER_UUID
@@ -46,6 +48,6 @@ Choose the current date explicitly for a new observation. Full responses, databa
 
 Central collection follows and validates Localist pagination. Music covers its public preview only. Native event and occurrence identities are separate; replay preserves decisions. Unknown locations, timezone/end times and ticket availability remain visible. The catalog retains broad source listings before ranking. HQ member activity, stale archives and unconfigured social routes remain visible gaps; no campus-wide completeness promise is made.
 
-Manual links are retained without fetching. All uploaded slides/files are stored privately and remain pending human verification; OCR/model extraction has not run. Retention planning exists, but hosted deletion is disabled pending safe deletion/refresh and Storage restore checks.
+Manual links are retained without fetching. Private uploads use OCR and deterministic extraction. Suggestions remain unverified until reviewed. Instagram collection is blocked and repair is paused. Hosted deletion remains disabled pending safe refresh and restore checks.
 
 [Source registry](config/source-registry.json), [source evidence](docs/source-probe-findings.md), [coverage gaps](docs/coverage-gaps.md), [cost model](docs/cost-model.md), and the [evaluation scenarios](evaluation/cases.json) retain Stage 0 context. Scenario descriptions and test adapters are not live integration evidence.
