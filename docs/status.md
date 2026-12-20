@@ -1,5 +1,11 @@
 # Project status
 
+## December 19, 2026 · Opptrack interface and account access
+
+The sign-in page links to an interactive preview at `/preview` with four fictional listings. Decisions in the preview stay in component state. The private inbox shares its review cards and schedule with the preview and retains guarded actions. The campus and performance illustrations are original decorative artwork, separate from any attributed source photo. The app serves its fonts locally with the license files in `public/fonts`. Existing members can request a Supabase recovery link at `/recovery` and must open the latest link on the device and browser that requested it. The callback uses the configured site root, a dedicated verifier and a separate short-lived cookie. The update form requires verified membership. No provider settings changed.
+
+Local checks passed with Node 22. `npm test` passed 669 tests including preview controls, accessible navigation and simulated recovery responses. `npm run typecheck`, `npm run build`, `npm run test:db` and `make check` passed including 63 Python tests and 45 scenario contracts. No real email was requested and no account was changed. Real email delivery, signed-in rendering of this revision and physical-phone checks remain unverified. No new ingestion, extraction or calendar capabilities were enabled. Earlier stage gates remain open.
+
 ## December 19, 2026 · Production release and verification
 
 The app and the hourly worker are live. **Stage 2 remains open for human evaluation.** See [release and test results](../reports/tracker-checkpoint-20261219.json), the [deadline monitor](official-deadline-monitoring.md) and the [private intake runbook](stage-2-runbook.md). Older checkpoints below record what was known at the time.

@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export default async function Intake({ searchParams }: { searchParams: Promise<{ sample?: string | string[] }> }) {
   await requireTrackerSession();
   return <AppShell active="intake">
-    <div className="page-heading"><div><p className="kicker">Your desk</p><h1>Add something</h1><p className="subtitle">Found a flyer, post or opportunity? Keep it here for a closer look.</p></div></div>
+    <div className="page-heading"><div><p className="kicker">Your desk</p><h1>Add opportunity</h1><p className="subtitle">Found a flyer, post or opportunity? Keep it here for a closer look.</p></div></div>
     <div className="intake-layout">
       <section className="panel"><IntakeForm showSample={(await searchParams).sample === 'two-page'} /></section>
       <aside className="intake-aside">

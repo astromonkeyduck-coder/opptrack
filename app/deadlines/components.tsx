@@ -14,7 +14,7 @@ export function MilestoneCard({ row }: { row: MilestoneRow }) {
     : !row.occurs_at && !row.occurs_on ? "An exact date or year is missing. Check the official notice before planning."
     : row.occurs_at ? "Check eligibility and current application acceptance with the source."
     : "Closing time and timezone are unconfirmed.";
-  return <article className="milestone-card">
+  return <article className="milestone-card" data-tone={fellowship?.projected ? "estimate" : row.kind.startsWith("ticket_") ? "ticket" : "date"}>
     <div className="milestone-date"><span>{fellowship?.category ?? milestoneKindLabel(row.kind)}</span><strong>{fellowship?.precision ? fellowship.literal : timing.label}</strong><small>{fellowship?.precision ?? timing.precision}</small></div>
     <div className="milestone-content"><div className="tags"><span>{row.source_name}</span>{fellowship && <span className="decision">{fellowship.term}</span>}{legacy && <span>Earlier listing</span>}{row.revision > 1 && <span className="decision">Revised {row.revision}</span>}</div><h2>{row.title}</h2>
       {availability && <p className="milestone-status">{availability}</p>}

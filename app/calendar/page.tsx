@@ -36,7 +36,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     } catch { historyError = true; }
   }
   const connectionState = typeof params.connection === 'string' ? params.connection : params.connected === '1' ? 'connected' : null;
-  return <AppShell active={kind === 'milestone' ? 'deadlines' : 'saved'}><div className="page-heading"><div><p className="kicker">You choose what goes on your calendar</p><h1>Review calendar addition.</h1><p className="subtitle">One explicit approval for one event or reminder.</p></div></div>
+  return <AppShell active="calendar"><div className="page-heading"><div><p className="kicker">You choose what goes on your calendar</p><h1>Review calendar addition.</h1><p className="subtitle">One explicit approval for one event or reminder.</p></div></div>
     {connectionState === 'cancelled' && <p className="notice" role="status">Google connection was cancelled. No calendar item was added.</p>}
     {(connectionState === 'failed' || connectionState === 'unconfigured' || connectionState === 'connected' && !connected) && <p className="notice" role="alert">Calendar approval access could not be verified. No item was added by connecting; open an individual item to reconnect and review it.</p>}
     {!enabled ? <p className="notice">Calendar writing is disabled. You can still open a Google draft from an event’s Details or Saved and save it yourself.</p>

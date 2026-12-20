@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FSU Opportunity Tracker",
+  title: "Opptrack · FSU Opportunity Tracker",
   description: "A personal review inbox for campus opportunities.",
   robots: { index: false, follow: false },
 };

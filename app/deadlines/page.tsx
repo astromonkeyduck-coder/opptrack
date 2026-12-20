@@ -26,8 +26,14 @@ export default async function Deadlines({ searchParams }: { searchParams: Promis
   const attentionCount = affected.length + missingSourceIds.length;
   const count = result.count ?? 0;
   return <AppShell active="deadlines">
-    <div className="page-heading"><div><p className="kicker">Catch it before it closes</p><h1>Deadlines & tickets.</h1><p className="subtitle">Research, fellowships, career windows and official ticket notices.</p></div></div>
+    <div className="page-heading"><div><p className="kicker">Plan ahead</p><h1>Deadlines & tickets</h1><p className="subtitle">Research, fellowships, career windows and official ticket notices.</p></div></div>
     <form className="search" role="search" action="/deadlines"><label className="form-field"><span className="sr-only">Search deadlines and tickets</span><input name="q" type="search" defaultValue={filters.q} maxLength={120} placeholder="Fellowship, research, show…" /></label><label className="form-field"><span className="sr-only">Notice category</span><select name="category" defaultValue={filters.category}><option value="all">All notices</option><option value="applications">Applications</option><option value="fellowships">Fellowships</option><option value="tickets">Tickets</option></select></label><label className="form-field"><span className="sr-only">Date range</span><select name="window" defaultValue={filters.window}><option value="upcoming">Upcoming & undated</option><option value="all">All history</option></select></label><button className="button-primary">Search</button></form>
+    {filters.category === "fellowships" && <nav className="fellowship-links" aria-label="Fellowship dates">
+      {["", "Campus Deadline", "National Deadline", "Projected"].map((q,i) =>
+        <Link key={q} href={milestoneFeedLink({ ...filters, q, page: 1 })} aria-current={q.toLowerCase() === filters.q.toLowerCase() ? "page" : undefined}>
+          {["All fellowships", "Campus", "National", "Projected"][i]}
+        </Link>)}
+    </nav>}
     {filters.category === "fellowships"
       ? <p className="feed-limits">Check the campus deadline first. It can fall before the national deadline, even in the previous year. See <a href="https://onf.fsu.edu/important-dates" target="_blank" rel="noopener noreferrer">FSU’s official dates ↗</a>. All history includes earlier listings.</p>
       : <p className="feed-limits"><Link href="/deadlines?category=fellowships">Browse fellowships →</Link> · Ticket links do not guarantee seats. Reminders require your approval.</p>}
