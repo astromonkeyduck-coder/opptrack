@@ -40,18 +40,103 @@ function creDate(value: string): DeadlineTime {
   const offset = match[7] === "EST" ? 5 : 4;
   return { occursAt: new Date(Date.parse(`${date}T${String(localHour).padStart(2, "0")}:${match[5]}:00-${String(offset).padStart(2, "0")}:00`)).toISOString(), occursOn: date, timezone: `Etc/GMT+${offset}`, uncertainty: "Literal publisher EST/EDT offset retained; program eligibility and current application acceptance require confirmation on the official page" };
 }
-type ParsedRow = { nativeId: string; title: string; description: string | null; sourceUrl: string; categories: string[]; evidencePointer: string; milestones: Array<{ kind: "application_open" | "application_deadline"; localText: string; timing: DeadlineTime; availability: string | null }> };
+type ParsedRow = { nativeId: string; title: string; description: string | null; sourceUrl: string; categories: string[]; evidencePointer: string; milestones: Array<{ scope?: "campus" | "national"; kind: "application_open" | "application_deadline"; localText: string; timing: DeadlineTime; availability: string | null }> };
 function html(body: string) {
   if (!/<\/html>\s*$/i.test(body) || !/<body\b/i.test(body)) invalid("HTML envelope is truncated or unsupported");
   const $ = load(body); $("script,style").remove();
   if (/please sign in to continue|login required|access denied|verify you are human|just a moment\.\.\./i.test($.text())) throw new CollectionFailure("Official deadline source returned an access/error page with HTTP 200", "blocked");
   return $;
 }
+const onfTerm = /^(Spring|Summer|Fall|Winter) (20\d{2}) Deadlines(?:\s*\(projected\))?\s*:?$/i;
+const onfDay = new RegExp("^(" + monthPattern + ") (\\d{1,2})(?:st|nd|rd|th)?(?:,? (20\\d{2}))?$", "i");
+const onfApprox = new RegExp("^(?:TBA|TBD|(?:(?:early|mid|late)[ -])?" + monthPattern + "(?: 20\\d{2})?(?: \\((?:TBA|TBD)\\))?)$", "i");
+
+function onfCellDate(value: string, projected: boolean): DeadlineTime {
+  const literal = value.replace(/\s*\((?:estimated|projected)\)$/i, "");
+  const day = literal.match(onfDay);
+  if (!day && !onfApprox.test(literal)) invalid("ONF deadline cell has an unsupported format");
+  if (day) {
+    // A leap year checks the possible month/day without assigning a year to a partial date.
+    validDate(day[3] ? Number(day[3]) : 2000, months.findIndex(m => m.toLowerCase() === day[1].toLowerCase()) + 1, Number(day[2]));
+  }
+  if (projected || value !== literal || !day) {
+    return { occursAt: null, occursOn: null, timezone: null, uncertainty: projected || value !== literal
+      ? "ONF marks this deadline as projected or estimated; confirm the date before acting"
+      : "ONF publishes only an approximate or TBA deadline" };
+  }
+  // A campus deadline can be in November of the year BEFORE the named spring term.
+  return generalDate(literal);
+}
+
+/** December 2026 ONF layout. Only a labeled term and its own four-column table are admissible. */
+function onfTables($: ReturnType<typeof load>, heading: ReturnType<typeof $>, cycle: string): ParsedRow[] | null {
+  const blocks = heading.parent().find("h1,h2,h3,h4,h5,h6,table,ul,ol")
+    .filter((_, node) => !$(node).parents("table,ul,ol").length && (!$(node).is(":header") || !!text($(node).text())))
+    .toArray();
+  const start = blocks.findIndex(node => node === heading[0]);
+  if (start < 0) invalid("ONF cycle heading is outside a supported section");
+  const section = blocks.slice(start + 1);
+  const terms = section.filter(n => $(n).is(":header") && onfTerm.test(text($(n).text())));
+  if (!terms.length) return null; // Retained list captures still use their original publisher IDs.
+
+  const rows: ParsedRow[] = [];
+  const seen = new Set<string>();
+  for (let index = 0; index < terms.length; index++) {
+    const term = terms[index];
+    const table = $(section[2 * index + 1]);
+    if (section[2 * index] !== term || !table.is("table") || table.find("table").length) {
+      invalid("ONF term is not directly associated with exactly one deadline table");
+    }
+    const label = text($(term).text());
+    const [, season, year] = label.match(onfTerm)!;
+    const termId = season.toLowerCase() + "-" + year;
+    if (seen.has(termId)) invalid("ONF has duplicate term tables");
+    seen.add(termId);
+
+    const trs = table.find("tr");
+    if (trs.length < 2 || rows.length + trs.length - 1 > 100) invalid("ONF deadline table is empty or exceeds the row bound");
+    let nationalProjected = false;
+    trs.each((rowIndex, tr) => {
+      const cells = $(tr).children("th,td");
+      if (cells.length !== 4 || cells.is("[colspan]:not([colspan='1']),[rowspan]:not([rowspan='1'])")) invalid("ONF table has an ambiguous row");
+      const [title, campus, national, description] = cells.toArray().map(cell => text($(cell).text()));
+      if (rowIndex === 0) {
+        if (!/^fellowship\s*\/\s*scholarship$/i.test(title) || !/^campus deadline$/i.test(campus)
+          || !/^national deadline(?:\s*\(projected\))?$/i.test(national) || !/^opportunity description$/i.test(description)) {
+          invalid("ONF table columns are missing, reordered or ambiguous");
+        }
+        nationalProjected = /projected/i.test(national);
+        return;
+      }
+      if (!title || !campus || !national) invalid("ONF program or deadline cell is empty");
+      // No list-item IDs exist in the table. Term and normalized program title survive
+      // reordering, date edits and a projected deadline becoming final.
+      const nativeId = "table:" + termId + ":" + stableHash(title.normalize("NFKC").toLowerCase());
+      const milestones: ParsedRow["milestones"] = [];
+      for (const [scope, value] of [["campus", campus], ["national", national]] as const) {
+        if (/^n\/?a$/i.test(value)) continue;
+        const isProjected = /projected/i.test(label) || (scope === "national" && nationalProjected);
+        const field = scope === "campus" ? "Campus Deadline" : "National Deadline" + (nationalProjected ? " (Projected)" : "");
+        milestones.push({ kind: "application_deadline", scope, localText: label + " — " + field + ": " + value,
+          timing: onfCellDate(value, isProjected), availability: null });
+      }
+      if (!milestones.length) invalid("ONF row has no applicable deadline");
+      rows.push({ nativeId, title, description: cycle + " fellowship deadlines. " + label + " " + description,
+        sourceUrl: OFFICIAL_DEADLINE_URLS["fsu-onf-dates"], categories: ["fellowships", "applications"],
+        evidencePointer: "official-deadline:onf:" + nativeId, milestones });
+    });
+  }
+  const next = section[terms.length * 2];
+  if (next && (!$(next).is(":header") || /deadline/i.test(text($(next).text())))) invalid("ONF extra or unrecognized deadline section");
+  return rows;
+}
 function onfRows(body: string): ParsedRow[] {
   const $ = html(body);
   const headings = $("h1,h2,h3,h4,h5,h6").filter((_, node) => /^20\d{2}\s*[-–]\s*20\d{2}\s+FELLOWSHIP DEADLINES$/i.test(text($(node).text())));
   if (headings.length !== 1) invalid("ONF fellowship heading is missing or ambiguous");
   const heading = headings.first(); const cycle = text(heading.text()).match(/20\d{2}\s*[-–]\s*20\d{2}/)![0].replace(/\s/g, "").replace("–", "-");
+  const tables = onfTables($, heading, cycle);
+  if (tables) return tables;
   const list = heading.nextAll("ul").first();
   if (!list.length || list.prevAll().filter((_, node) => /^h[1-6]$/.test(node.tagName) && node !== heading[0]).length) invalid("ONF deadline list is not directly associated with its heading");
   const rows: ParsedRow[] = [];
@@ -121,8 +206,9 @@ function rowEntities(row: ParsedRow, page: RawPage): { opportunity: NormalizedOp
   return {
     opportunity: { ...opportunity, contentSha256: stableHash(opportunity), captureNativeId: page.nativeId, evidencePointer: row.evidencePointer },
     milestones: row.milestones.map(source => {
-      const facts = { nativeId: `${row.nativeId}:${source.kind}`, opportunityNativeId: row.nativeId, occurrenceNativeId: null, kind: source.kind, ...source.timing, sourceLocalText: source.localText, availability: source.availability, actionUrl: row.sourceUrl };
-      return { ...facts, contentSha256: stableHash(facts), captureNativeId: page.nativeId, evidencePointer: `${row.evidencePointer}:${source.kind}` };
+      const suffix = source.scope ? `${source.kind}:${source.scope}` : source.kind;
+      const facts = { nativeId: `${row.nativeId}:${suffix}`, opportunityNativeId: row.nativeId, occurrenceNativeId: null, kind: source.kind, ...source.timing, sourceLocalText: source.localText, availability: source.availability, actionUrl: row.sourceUrl };
+      return { ...facts, contentSha256: stableHash(facts), captureNativeId: page.nativeId, evidencePointer: `${row.evidencePointer}:${suffix}` };
     }),
   };
 }
@@ -143,7 +229,7 @@ export function assertOfficialDeadlineEvidence(sourceId: string, item: Normalize
 }
 export async function collectOfficialDeadlines(sourceId: string, options: CollectionOptions = {}): Promise<CollectionBatch> {
   const now = options.now ?? (() => new Date());
-  const batch: CollectionBatch = { sourceId, parserVersion: OFFICIAL_DEADLINE_PARSER, startedAt: now().toISOString(), finishedAt: now().toISOString(), status: "failed", reason: "Official deadline collection not complete", retryAfterSeconds: null, pages: [], opportunities: [], occurrences: [], milestones: [], cursor: null, observations: { requests: 0, httpStatuses: [], bytes: 0, nativeRows: 0, paginationComplete: false, windowFrom: null, windowTo: null, warnings: [] } };
+  const batch: CollectionBatch = { sourceId, parserVersion: sourceId === "fsu-onf-dates" ? "official-deadlines-v1-onf-v2" : OFFICIAL_DEADLINE_PARSER, startedAt: now().toISOString(), finishedAt: now().toISOString(), status: "failed", reason: "Official deadline collection not complete", retryAfterSeconds: null, pages: [], opportunities: [], occurrences: [], milestones: [], cursor: null, observations: { requests: 0, httpStatuses: [], bytes: 0, nativeRows: 0, paginationComplete: false, windowFrom: null, windowTo: null, warnings: [] } };
   try {
     if (!(sourceId in OFFICIAL_DEADLINE_URLS)) invalid("is not configured");
     let expectedCount: number | null = null; let expectedPages: number | null = null; const seen = new Set<string>();
@@ -165,6 +251,9 @@ export async function collectOfficialDeadlines(sourceId: string, options: Collec
         if (batch.observations.nativeRows !== envelope.program_count || pageNumber !== envelope.num_pages) invalid("CRE terminal page does not match complete declared totals");
       } else { const rows = parsedRows(sourceId, page); batch.observations.nativeRows += rows.length; normalize(rows, page, seen, batch); }
       batch.status = "success"; batch.reason = null; batch.observations.paginationComplete = true; batch.cursor = { checkedAt: now().toISOString(), programs: batch.opportunities.length, milestones: batch.milestones!.length };
+      if (sourceId === "fsu-onf-dates" && batch.opportunities.every(item => item.nativeId.startsWith("table:"))) {
+        batch.cursor.onfTableTerms = [...new Set(batch.opportunities.map(item => item.nativeId.split(":")[1]))];
+      }
       batch.observations.warnings.push("Read-only public program/application monitoring; no calendar, application submission or email execution", "Missing row years/timezones, approximate and rolling dates remain unknown; old records are retained rather than relabelled as current");
       batch.finishedAt = now().toISOString(); return batch;
     }

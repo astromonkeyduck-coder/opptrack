@@ -169,6 +169,45 @@ try {
     assert.equal(await role('authenticated', owner, () => scalar("select count(*)::integer from public.milestone_inbox where source_id in ('fsu-onf-dates','fsu-career-deadlines') and occurs_at is null and occurs_on is null and source_local_text is not null")), 3);
     assert.equal(await scalar('select count(*)::integer from public.occurrences'), 0);
   });
+  await check('ONF seasonal deadlines replay separately, revise only the edited scope and retain the prior list entry', async () => {
+    const sourceId = 'fsu-onf-dates';
+    const inbox = () => role('authenticated', owner, () => sql(
+      'select id,opportunity_id,native_id,revision,source_local_text,occurs_on::text,occurs_at from public.milestone_inbox where source_id=$1 order by native_id',
+      [sourceId]));
+    const ingestTable = async date => {
+      const body = document(`<div><h4>2026-2027 FELLOWSHIP DEADLINES</h4><h4>Spring 2027 Deadlines:</h4><table>
+        <tr><td>Fellowship / Scholarship</td><td>Campus Deadline</td><td>National Deadline</td><td>Opportunity Description</td></tr>
+        <tr><td>Synthetic study award</td><td>November 19</td><td>${date}</td><td>SQL fixture</td></tr></table></div>`);
+      const batch = await collectOfficialDeadlines(sourceId, { now: () => fixtureNow, fetch: async () => response(body) });
+      assert.equal(batch.status, 'success');
+      await complete(sourceId, batch);
+    };
+    const prior = await inbox();
+    assert.equal(prior.length, 1);
+    await ingestTable('January 27, 2027');
+    const first = await inbox();
+    assert.equal(first.length, 3);
+    const campus = first.find(row => row.native_id.endsWith(':campus'));
+    const national = first.find(row => row.native_id.endsWith(':national'));
+    assert.equal(campus.opportunity_id, national.opportunity_id);
+    assert.notEqual(campus.id, national.id);
+    assert.match(campus.source_local_text, /Campus Deadline: November 19$/);
+    assert.match(national.source_local_text, /National Deadline: January 27, 2027$/);
+    assert.equal(campus.occurs_on, null);
+    assert.equal(national.occurs_on, '2027-01-27');
+    assert.ok(first.every(row => row.revision === 1 && row.occurs_at === null));
+    await ingestTable('January 27, 2027');
+    assert.deepEqual(await inbox(), first);
+    await ingestTable('January 28, 2027');
+    const edited = await inbox();
+    assert.deepEqual(edited.filter(row => row.id !== national.id), [...prior, campus]);
+    assert.deepEqual(edited.filter(row => row.id === national.id), [{
+      ...national, revision: 2, occurs_on: '2027-01-28',
+      source_local_text: national.source_local_text.replace('January 27', 'January 28'),
+    }]);
+    assert.equal(await scalar('select count(*)::integer from public.entity_versions where milestone_id=$1', [national.id]), 2);
+    assert.equal(await scalar('select count(*)::integer from public.opportunities where source_id=$1', [sourceId]), 2);
+  });
   await check('explicit ticket release is a separate milestone; changed links preserve show/occurrence/release identities', async () => {
     const fixture = async id => { const bodies = ticketBodies('Tickets go on sale October 30, 2026 at 10:00 AM', id); return collectOfficialTickets({ now: () => fixtureNow, fetch: async url => response(String(url).endsWith('/events') ? bodies.listing : bodies.detail) }); };
     const first = await fixture(111); assert.equal(first.status, 'success'); await complete('fsu-opening-nights', first);

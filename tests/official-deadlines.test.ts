@@ -169,3 +169,78 @@ test("availability uses capture time when processing crosses the exact published
   assert.equal(batch.milestones![1].availability, "within_published_window"); assert.equal(batch.finishedAt, new Date(boundary + 1).toISOString());
   assert.doesNotThrow(() => assertOfficialDeadlineEvidence(batch.sourceId, batch.milestones![1], batch.pages[0]));
 });
+
+const fellowshipHeader = "<h4>2026–2027 FELLOWSHIP DEADLINES&nbsp;</h4><p>Allow time to apply.</p>";
+const termTable = (label: string, body: string, national = "National Deadline") =>
+  "<h4><strong>" + label + "</strong></h4><table><tbody>" +
+  "<tr><td>Fellowship / Scholarship&nbsp;</td><td>Campus Deadline</td><td>" + national + "</td><td>Opportunity&nbsp;Description</td></tr>" + body + "</tbody></table>";
+const award = (title: string, campus: string, national: string) =>
+  "<tr><td>" + title + "</td><td>" + campus + "</td><td>" + national +
+  '</td><td>Study abroad. <a href="https://untrusted.example/">More Info</a><ul><li>Guidelines</li></ul></td></tr>';
+const springTable = termTable("Spring 2027 Deadlines:", award("Program A", "November 19", "January 27") + award("Program B", "N/A", "March (TBA)"));
+const fallTable = termTable("Fall 2027 Deadlines (projected):", award("Program A", "Mid-November", "Late January 2028") +
+  award("Program C", "NA", "November 1, 2027 (estimated)"), "National Deadline (Projected)");
+const collectTables = (sections: string) => collect("fsu-onf-dates", html("<div>" + fellowshipHeader + sections + "</div>"));
+
+test("ONF seasonal tables keep distinct campus and national evidence, unknown years, TBA and projections", async () => {
+  const batch = validateCollectionBatch(await collectTables(springTable + "<h4>&nbsp;</h4>" + fallTable));
+  assert.equal(batch.status, "success", batch.reason ?? "");
+  assert.equal(batch.observations.nativeRows, 4);
+  assert.deepEqual(batch.cursor?.onfTableTerms, ["spring-2027", "fall-2027"]);
+  assert.equal(batch.occurrences.length, 0);
+  const items = batch.milestones!;
+  assert.equal(items.length, 6);
+  assert.equal(new Set(items.map(m => m.nativeId)).size, 6);
+  assert.equal(new Set(items.map(m => m.evidencePointer)).size, 6);
+  assert.equal(items[0].opportunityNativeId, items[1].opportunityNativeId);
+  assert.notEqual(items[0].opportunityNativeId, items[3].opportunityNativeId);
+  assert.match(items[0].sourceLocalText!, /Spring 2027.*Campus Deadline: November 19/);
+  assert.match(items[1].sourceLocalText!, /National Deadline: January 27/);
+  assert.match(items[2].uncertainty!, /TBA/);
+  assert.ok(items.slice(3).every(m => m.uncertainty?.includes("projected")));
+  assert.ok(items.every(m => !m.occursAt && !m.occursOn && !m.timezone && !m.availability));
+  assert.ok(items.every(m => m.actionUrl === "https://onf.fsu.edu/important-dates"));
+  const forged = withRecomputedHash({ ...items[0], sourceLocalText: items[1].sourceLocalText });
+  assert.throws(() => assertOfficialDeadlineEvidence(batch.sourceId, forged, batch.pages[0]));
+});
+
+test("ONF table edits preserve term/program and scope identities regardless of row order", async () => {
+  const before = await collectTables(springTable);
+  const after = await collectTables(termTable("Spring 2027 Deadlines:", award("Program B", "NA", "March (TBA)") +
+    award("Program A", "November 19", "January 28, 2027")));
+  assert.equal(after.status, "success");
+  const updated = after.milestones![2];
+  assert.equal(before.milestones![1].nativeId, updated.nativeId);
+  assert.notEqual(before.milestones![1].contentSha256, updated.contentSha256);
+  assert.equal(before.milestones![0].contentSha256, after.milestones![1].contentSha256);
+  assert.equal(updated.occursOn, "2027-01-28");
+  assert.equal(updated.occursAt, null);
+});
+
+test("ONF projection limited to a national column does not change an explicit campus date", async () => {
+  const batch = await collectTables(termTable("Spring 2027 Deadlines:", award("Program A", "January 12, 2027", "January 27, 2027"), "National Deadline (Projected)"));
+  assert.equal(batch.milestones![0].occursOn, "2027-01-12");
+  assert.equal(batch.milestones![1].occursOn, null);
+  assert.match(batch.milestones![1].uncertainty!, /projected/);
+});
+
+test("ONF rejects detached, repeated, malformed and incomplete seasonal tables without committing a partial cursor", async () => {
+  for (const sections of [
+    springTable.replace("<table>", "<h4>Workshops</h4><table>"),
+    springTable + fallTable.replace("Campus Deadline", "National Deadline"),
+    springTable + "<h4>Fall 2027 Deadlines:</h4>",
+    springTable + springTable,
+    springTable.replace("Program B", "Program A"),
+    springTable.replace("November 19", "February 31"),
+    springTable.replace("<td>January 27", '<td rowspan="2">January 27'),
+    springTable.replace("<td>N/A</td>", ""),
+    springTable.replace("January 27", "January 27 or February 2"),
+    springTable.replace("March (TBA)", "NA"),
+    springTable + "<table></table>",
+  ]) {
+    const result = await collectTables(sections);
+    assert.equal(result.status, "partial", sections);
+    assert.equal(result.cursor, null);
+    assert.equal(result.observations.paginationComplete, false);
+  }
+});

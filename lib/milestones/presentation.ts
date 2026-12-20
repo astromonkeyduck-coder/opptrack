@@ -10,15 +10,15 @@ export type MilestoneRow = {
   last_success_at: string | null; last_attempt_at: string | null; cadence_seconds: number | null;
   coverage_note: string | null; changed_at: string | null; source_local_text: string | null; timezone: string | null;
 };
-export type MilestoneFilters = { q: string; category: "all" | "applications" | "tickets"; window: "upcoming" | "all"; page: number };
+export type MilestoneFilters = { q: string; category: "all" | "applications" | "fellowships" | "tickets"; window: "upcoming" | "all"; page: number };
 export function milestoneFilters(params: Record<string, string | string[] | undefined>): MilestoneFilters {
-  return { q: cleanSearch(typeof params.q === "string" ? params.q : ""), category: params.category === "applications" || params.category === "tickets" ? params.category : "all", window: params.window === "all" ? "all" : "upcoming", page: pageNumber(typeof params.page === "string" ? params.page : undefined) };
+  return { q: cleanSearch(typeof params.q === "string" ? params.q : ""), category: params.category === "applications" || params.category === "fellowships" || params.category === "tickets" ? params.category : "all", window: params.window === "all" ? "all" : "upcoming", page: pageNumber(typeof params.page === "string" ? params.page : undefined) };
 }
 export function milestoneFeedLink(filters: MilestoneFilters): string {
   return `/deadlines?${new URLSearchParams({ q: filters.q, category: filters.category, window: filters.window, page: String(filters.page) })}`;
 }
 export function milestoneKinds(category: MilestoneFilters["category"]): string[] {
-  return category === "applications" ? ["application_open", "application_deadline"] : category === "tickets" ? ["ticket_link", "ticket_release"] : ["application_open", "application_deadline", "ticket_link", "ticket_release"];
+  return category === "applications" || category === "fellowships" ? ["application_open", "application_deadline"] : category === "tickets" ? ["ticket_link", "ticket_release"] : ["application_open", "application_deadline", "ticket_link", "ticket_release"];
 }
 /** Unknown exact instants stay visible; date-only records remain through the Eastern local day. */
 export function milestoneFutureFilter(now = new Date()): string {
@@ -46,4 +46,26 @@ export function milestoneAvailability(value: string | null): string | null {
 export function milestoneHealth(row: Pick<MilestoneRow, "health_status" | "last_success_at" | "cadence_seconds">, now = Date.now()): string {
   const stale = sourceIsStale(row.last_success_at, row.cadence_seconds, now);
   return `${row.health_status === "success" ? "Latest collection succeeded" : `Collection ${row.health_status || "unknown"}`}${stale ? " · stale or never succeeded" : ""}`;
+}
+
+/** Retained lists stay visible until a successful table read. Only use validated term IDs in PostgREST. */
+export function fellowshipTermFilter(cursor: unknown): string | null {
+  if (!cursor || typeof cursor !== "object" || !("onfTableTerms" in cursor)) return null;
+  const terms = cursor.onfTableTerms;
+  if (!Array.isArray(terms) || !terms.length || terms.length > 8 ||
+    !terms.every(term => typeof term === "string" && /^(spring|summer|fall|winter)-20[0-9]{2}$/.test(term))) return null;
+  return ["source_id.neq.fsu-onf-dates", ...terms.map(term => `native_id.like."table:${term}:*"`)].join(",");
+}
+
+/** A term heading is context, never evidence of the year in a deadline cell. */
+export function fellowshipNotice(row: Pick<MilestoneRow, "source_id" | "source_local_text" | "occurs_at" | "occurs_on">) {
+  if (row.source_id !== "fsu-onf-dates" || !row.source_local_text) return null;
+  const match = row.source_local_text.match(/^((?:Spring|Summer|Fall|Winter) 20\d{2}) Deadlines(?:\s*\(projected\))?\s*:? — (Campus|National) Deadline(?: \(Projected\))?: (.+)$/i);
+  if (!match) return null;
+  const [, term, scope, literal] = match;
+  const projected = /\((?:projected|estimated)\)/i.test(row.source_local_text);
+  const precision = projected ? "Projected · confirm with FSU"
+    : row.occurs_on || row.occurs_at ? null
+    : /\d{1,2}(?:st|nd|rd|th)?$/i.test(literal) && !/20\d{2}$/.test(literal) ? "Year unconfirmed" : "Exact date unconfirmed";
+  return { term, category: `${scope} deadline`, literal, precision, projected };
 }
